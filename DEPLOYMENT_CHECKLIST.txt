@@ -1,0 +1,314 @@
+================================================================================
+        GAME ADMINISTRATION SYSTEM - DEPLOYMENT CHECKLIST
+================================================================================
+
+Use this checklist to ensure your system is properly deployed and ready for use.
+
+================================================================================
+PHASE 1: DATABASE SETUP (15 minutes)
+================================================================================
+
+PREPARATION:
+  ☐ Downloaded all files from game-admin-system/ directory
+  ☐ Have phpMyAdmin access (local XAMPP or hosting control panel)
+  ☐ Have database.sql file open/ready
+
+XAMPP LOCAL SETUP:
+  ☐ Started XAMPP Control Panel
+  ☐ Clicked "Start" next to Apache
+  ☐ Clicked "Start" next to MySQL
+  ☐ Both services show as running (green indicator)
+
+PHPMYADMIN ACCESS:
+  ☐ Navigated to http://localhost/phpmyadmin/
+  ☐ Page loaded successfully (white with phpMyAdmin logo)
+  ☐ Left sidebar shows empty or existing databases
+
+DATABASE CREATION:
+  ☐ Clicked on "SQL" tab in phpMyAdmin
+  ☐ Copied entire contents of database.sql file
+  ☐ Pasted into SQL text editor
+  ☐ Clicked "Go" or "Execute" button
+  ☐ Saw message: "✓ Query executed successfully"
+
+VERIFICATION:
+  ☐ In left sidebar, clicked on "game_admin_system" database
+  ☐ Expanded the database to see tables
+  ☐ Verified 4 tables exist:
+    ☐ admins
+    ☐ servers
+    ☐ commands
+    ☐ logs
+
+ADMIN ACCOUNT VERIFICATION:
+  ☐ Clicked on "admins" table
+  ☐ Clicked "Browse" tab
+  ☐ Saw 1 row: username "admin"
+
+================================================================================
+PHASE 2: PHP API SETUP (10 minutes)
+================================================================================
+
+FILE UPLOAD:
+  ☐ Created directory: /game-admin-system/php_api/ on web server
+    (Local: C:\xampp\htdocs\game-admin-system\php_api\)
+  ☐ Uploaded api.php to directory
+  ☐ Uploaded config.php to directory
+  ☐ Uploaded index.php to directory
+  ☐ database.sql file uploaded (optional - already imported)
+
+CONFIGURATION:
+  ☐ Edited config.php locally or via FTP
+  ☐ Updated DB_HOST (default: localhost) ✓
+  ☐ Updated DB_USER (default: root) ✓
+  ☐ Updated DB_PASS (default: empty for XAMPP) ✓
+  ☐ Updated DB_NAME (default: game_admin_system) ✓
+  ☐ Updated DB_PORT (default: 3306) ✓
+  ☐ Re-uploaded config.php if edited
+
+API TESTING:
+  ☐ Opened browser to: http://localhost/game-admin-system/php_api/index.php
+  ☐ Saw "Game Admin System - API" dashboard
+  ☐ Clicked "🔍 Test API Connection" button
+  ☐ Saw green "✓ Database: Connected" message
+  ☐ Saw all 4 tables listed
+  ☐ Saw all 7 endpoints listed
+
+ENDPOINT VERIFICATION:
+  ☐ Tested via curl:
+    curl "http://localhost/game-admin-system/php_api/api.php?action=get_servers"
+  ☐ Got JSON response with "success": true
+
+================================================================================
+PHASE 3: PYTHON GUI SETUP (10 minutes)
+================================================================================
+
+ENVIRONMENT:
+  ☐ Verified Python 3.8+ installed: python --version
+  ☐ Verified pip is available: pip --version
+  ☐ Using Command Prompt or Terminal from project directory
+
+DEPENDENCIES:
+  ☐ Navigated to python_admin_gui/ directory
+  ☐ Ran: pip install -r requirements.txt
+  ☐ Installation completed without errors
+  ☐ Verified packages installed: pip list | grep customtkinter
+
+CONFIGURATION:
+  ☐ Opened admin_gui.py in text editor
+  ☐ Found line 14: API_URL = "..."
+  ☐ Updated API_URL for your environment:
+    - Local: API_URL = "http://localhost/game-admin-system/php_api/api.php"
+    - Production: API_URL = "https://yourdomain.com/api.php"
+  ☐ Saved the file
+
+LAUNCH TEST:
+  ☐ Ran: python admin_gui.py
+  ☐ Python GUI window opened
+  ☐ Login screen displayed with username/password fields
+  ☐ Entered default credentials:
+    - Username: admin
+    - Password: admin123
+  ☐ Clicked "LOGIN" button
+  ☐ Main interface loaded after 2-3 seconds
+  ☐ Left panel shows "Active Games: 0" (no servers yet)
+  ☐ Center panel shows [CONNECTED] message in console
+  ☐ Logged "API: http://localhost/..." message
+
+================================================================================
+PHASE 4: ROBLOX SCRIPT INTEGRATION (15 minutes)
+================================================================================
+
+SECURITY SETUP:
+  ☐ Opened your game in Roblox Studio
+  ☐ Game loaded successfully
+  ☐ Went to: File > Game Settings
+  ☐ Found "Security" section
+  ☐ Found "HttpService" setting
+  ☐ Checked "Allow HTTP Requests" ✓
+  ☐ Closed Game Settings
+
+SCRIPT ADDITION:
+  ☐ In Explorer window, found "ServerScriptService"
+  ☐ Right-clicked on ServerScriptService
+  ☐ Selected "Insert Object" > "Script" (NOT LocalScript)
+  ☐ New script appeared in Explorer
+  ☐ Right-clicked the new script, selected "Edit..."
+  ☐ Script editor opened (or went to "Source" view)
+
+SCRIPT CONFIGURATION:
+  ☐ Opened RobloxServerScript.lua in text editor
+  ☐ Found line 14: local API_URL = "..."
+  ☐ Updated API_URL to match your setup:
+    - Local: local API_URL = "http://localhost/game-admin-system/php_api/api.php"
+    - Production: local API_URL = "https://yourdomain.com/api.php"
+  ☐ Copied entire script content
+  ☐ Pasted into Roblox Script editor
+  ☐ Pressed Ctrl+S or clicked "Save"
+
+SCRIPT TESTING:
+  ☐ Clicked "Play" button in Roblox Studio
+  ☐ Game started
+  ☐ Opened Output window: View > Output
+  ☐ Checked for initialization message:
+    "[INFO] === Game Admin System Initialized ==="
+  ☐ Waited 10 seconds
+  ☐ Saw heartbeat messages: "[INFO] Heartbeat sent - X players"
+  ☐ No error messages in Output window
+
+================================================================================
+PHASE 5: SYSTEM INTEGRATION TEST (10 minutes)
+================================================================================
+
+SERVER REGISTRATION:
+  ☐ Kept Roblox Studio running with script
+  ☐ Waited 10+ seconds for first heartbeat
+  ☐ Switched to Python Admin GUI window
+  ☐ "Active Games: X" count increased from 0 to 1↑
+  ☐ Server appeared in left panel list
+  ☐ Server shows some or all of: job_id, Players count
+
+COMMAND EXECUTION:
+  ☐ In Python GUI, left panel shows your server
+  ☐ Clicked on a server in the list to select it
+  ☐ Right panel: Clicked on an action button (e.g., "💊 Heal All Players")
+  ☐ Center console showed: "[READY] heal_all on [jobid]..."
+  ☐ Entered arguments in bottom input field:
+    - For "Heal All": can leave empty
+    - For "Kick Player": enter player name
+  ☐ Clicked "▶ Execute" button
+  ☐ Center console showed: "[✓ QUEUED] heal_all..."
+
+ROBLOX EXECUTION VERIFICATION:
+  ☐ Switched to Roblox Studio Output window
+  ☐ Saw command execution logs:
+    "[INFO] Executing: heal_all"
+    "[INFO] Command executed successfully: heal_all"
+  ☐ No error messages in Roblox Output
+
+================================================================================
+PHASE 6: FUNCTIONALITY VERIFICATION (5 minutes)
+================================================================================
+
+GUI FEATURES:
+  ☐ Server list auto-refreshes every 5 seconds (watch for updates)
+  ☐ Console displays all actions with timestamps
+  ☐ Multiple action buttons work correctly
+  ☐ Argument input field accepts text
+  ☐ Login/Logout works
+  ☐ Colors are correct (orange accent, dark background)
+
+DATABASE LOGGING:
+  ☐ Opened phpMyAdmin > game_admin_system > logs table
+  ☐ Clicked "Browse" tab
+  ☐ Saw entries for commands executed
+  ☐ Records show admin_username, action, timestamp
+
+API ENDPOINTS:
+  ☐ Test login: curl with admin/admin123 ✓
+  ☐ Test heartbeat: Roblox sends automatic ✓
+  ☐ Test get_servers: Python GUI queries automatic ✓
+  ☐ Test queue_command: Python GUI sends ✓
+  ☐ Test fetch_commands: Roblox polls automatic ✓
+  ☐ Test update_command_status: Roblox updates automatic ✓
+  ☐ Test get_admin_list: Roblox queries on startup ✓
+
+================================================================================
+PHASE 7: FINALIZATION (5 minutes)
+================================================================================
+
+CREDENTIAL SECURITY:
+  ☐ Changed admin password from default "admin123"
+    (phpMyAdmin > admins table > edit admin row)
+  ☐ Updated Python GUI to use new password (test login)
+  ☐ Updated Roblox script if needed for new API calls
+
+DOCUMENTATION:
+  ☐ Printed or bookmarked SETUP_GUIDE.md
+  ☐ Printed or bookmarked QUICK_REFERENCE.txt
+  ☐ Saved PHPMYADMIN_SETUP.md for reference
+
+BACKUP:
+  ☐ Backed up database via phpMyAdmin Export
+  ☐ Backed up all customization files
+  ☐ Created zip archive of entire project
+
+LOG MONITORING:
+  ☐ Checked /php_api/logs/ directory
+  ☐ Today's log file exists (YYYY-MM-DD.log)
+  ☐ Log shows successful operations
+
+PRODUCTION READINESS:
+  ☐ If production:
+    ☐ Switched to HTTPS URLs
+    ☐ Updated config.php for production database
+    ☐ Disabled Debug mode if enabled
+    ☐ Set up database backups
+    ☐ Configured firewall rules
+    ☐ Tested with multiple game servers (if applicable)
+
+================================================================================
+PHASE 8: TROUBLESHOOTING REFERENCE
+================================================================================
+
+If any step failed, refer to:
+
+"Connection refused" error
+  → See SETUP_GUIDE.md "Troubleshooting" section
+  → Verify MySQL/Apache running
+  → Check localhost vs 127.0.0.1
+
+"No servers appearing" in GUI
+  → Verify Roblox script API_URL
+  → Check Roblox Output window for errors
+  → Ensure HttpService enabled
+  → Wait 30+ seconds for first heartbeat
+
+"Login failed" in Python GUI
+  → Verify credentials in database (admin/admin123)
+  → Check PHP error logs
+  → Re-run database.sql
+
+"Commands not executing"
+  → Check Roblox Output window
+  → Verify target player exists
+  → Check database commands table
+  → See QUICK_REFERENCE.txt troubleshooting codes
+
+Complete guides:
+  ☐ SETUP_GUIDE.md (500+ lines comprehensive)
+  ☐ PHPMYADMIN_SETUP.md (database setup specific)
+  ☐ QUICK_REFERENCE.txt (fast lookup)
+  ☐ README.md (project overview)
+
+================================================================================
+SUCCESS CRITERIA
+================================================================================
+
+Your system is fully deployed when:
+
+✓ Database created with 4 tables and default admin account
+✓ PHP API endpoints respond with JSON (test via curl or dashboard)
+✓ Python GUI launches, logs in, and shows main interface
+✓ Roblox script initializes and sends heartbeat every 10 seconds
+✓ Server appears in Python GUI within 30 seconds of Roblox play
+✓ Commands execute in Roblox after clicking action in Python GUI
+✓ Console logs show execution in Roblox Output window
+✓ All 8 action buttons work without errors
+
+If all checkboxes above are complete, your system is ready! 🚀
+
+================================================================================
+DEPLOYMENT COMPLETE!
+================================================================================
+
+Deployed by: ___________________    Date: ___________
+
+System Version: 1.0 Production
+API Base URL: _________________________________
+Database: game_admin_system
+Admin Account: admin (password changed: ☐ YES ☐ NO)
+
+For ongoing support, see documentation files or contact your admin.
+
+================================================================================

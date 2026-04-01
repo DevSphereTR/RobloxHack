@@ -1,0 +1,297 @@
+===============================================================================
+                 GAME ADMIN SYSTEM - QUICK REFERENCE CARD
+===============================================================================
+
+TABLE OF CONTENTS:
+1. Quick Start Checklist
+2. Connection Strings
+3. Command Reference
+4. Troubleshooting Codes
+5. File Locations
+
+===============================================================================
+1. QUICK START CHECKLIST (In Order)
+===============================================================================
+
+BACKEND SETUP:
+  ☐ STEP 1: Start MySQL/phpMyAdmin
+    - XAMPP: Click "Start" next to MySQL in XAMPP Control Panel
+    - Hosting: Access cPanel > phpMyAdmin
+  
+  ☐ STEP 2: Create Database
+    - Open: http://localhost/phpmyadmin/
+    - Paste contents of database.sql into SQL tab
+    - Click "Go" or "Execute"
+    - Verify: See tables in left sidebar
+
+  ☐ STEP 3: Configure PHP API
+    - Edit: php_api/config.php
+    - Set DB_HOST, DB_USER, DB_PASS, DB_NAME
+    - Test: curl http://localhost/api.php?action=get_servers
+
+FRONTEND SETUP:
+  ☐ STEP 4: Install Python Dependencies
+    pip install -r python_admin_gui/requirements.txt
+
+  ☐ STEP 5: Configure Python GUI
+    - Edit: python_admin_gui/admin_gui.py
+    - Change API_URL to your server
+    - Run: python admin_gui.py
+    - Login: admin / admin123
+
+GAME SERVER SETUP:
+  ☐ STEP 6: Enable HttpService
+    - In Roblox: Game Settings > Security > Allow HTTP Requests [✓]
+
+  ☐ STEP 7: Add Server Script
+    - Paste RobloxServerScript.lua into ServerScriptService
+    - Update API_URL in script
+    - Test: Click Play, check Output window
+
+===============================================================================
+2. CONNECTION STRINGS
+===============================================================================
+
+LOCAL DEVELOPMENT (XAMPP):
+  PHP API:      http://localhost/game-admin-system/php_api/api.php
+  phpMyAdmin:   http://localhost/phpmyadmin/
+  Python GUI:   API_URL = "http://localhost/game-admin-system/php_api/api.php"
+  Lua Script:   local API_URL = "http://localhost/game-admin-system/php_api/api.php"
+
+PRODUCTION HOSTING:
+  PHP API:      https://yourdomain.com/game-admin-system/php_api/api.php
+  phpMyAdmin:   https://yourdomain.com/phpmyadmin/
+  Python GUI:   API_URL = "https://yourdomain.com/game-admin-system/php_api/api.php"
+  Lua Script:   local API_URL = "https://yourdomain.com/game-admin-system/php_api/api.php"
+
+DATABASE (PHP config.php):
+  XAMPP Local:
+    Host:   localhost
+    User:   root
+    Pass:   (empty)
+    DB:     game_admin_system
+
+  Production Hosting:
+    Host:   localhost (usually)
+    User:   your_cpanel_username_admin
+    Pass:   (your created password)
+    DB:     your_cpanel_username_game_admin_system
+
+===============================================================================
+3. COMMAND REFERENCE
+===============================================================================
+
+CURL TESTS:
+
+  Test API Health:
+    curl "http://localhost/api.php?action=get_servers"
+
+  Login:
+    curl -X POST "http://localhost/api.php?action=login" \
+      -H "Content-Type: application/json" \
+      -d '{"username":"admin","password":"admin123"}'
+
+  Register Server:
+    curl -X POST "http://localhost/api.php?action=heartbeat" \
+      -H "Content-Type: application/json" \
+      -d '{"job_id":"test123","server_name":"Test","player_count":5}'
+
+  Queue Command:
+    curl -X POST "http://localhost/api.php?action=queue_command" \
+      -H "Content-Type: application/json" \
+      -d '{"command_name":"kick_player","arguments":"PlayerName","target":"test123"}'
+
+ROBLOX LUA COMMANDS:
+
+  kick_player(username)     → Player:Kick("Kicked by admin")
+  ban_player(username)      → Player:Kick("You are banned")
+  shutdown_server()         → game:Shutdown()
+  heal_all()               → humanoid.Health = humanoid.MaxHealth
+  change_time(0-24)        → game.Lighting.ClockTime = value
+  announce_message(text)   → Show GUI to all players
+  play_song(songid)        → Create Sound, play rbxassetid://
+  require_module(id)       → Log: Module require initiated
+
+PYTHON ACTIONS:
+
+  Admin clicks button       → "Kick Player", etc.
+  Click action            → Button queues command, waits for input
+  Enter argument          → Type player name, message, or ID
+  Click Execute           → Sends to API, queues on DB
+
+===============================================================================
+4. TROUBLESHOOTING CODES
+===============================================================================
+
+ERROR                                SOLUTION
+─────────────────────────────────────────────────────────────────────────────
+Connection refused (localhost)      → MySQL/XAMPP not running
+                                    → Start MySQL in XAMPP Control Panel
+
+Can't connect to API                → API_URL wrong in Python/Lua
+                                    → Check http:// vs https://
+                                    → Test URL in browser
+
+Login failed with correct creds     → DB password doesn't match
+                                    → Verify admin row in admins table
+                                    → Re-run database.sql
+
+No servers showing in GUI           → API_URL not configured
+                                    → Roblox script heartbeat failing
+                                    → Check Roblox Output console
+
+Commands not executing in Roblox    → HttpService not enabled
+                                    → Command handler doesn't exist
+                                    → Wrong job_id format
+
+phpMyAdmin access denied            → Wrong credentials
+                                    → XAMPP: Use blank password
+                                    → Try http://127.0.0.1/phpmyadmin/
+
+Database tables not found after     → SQL import failed
+importing database.sql              → Verify green "✓ Success" message
+                                    → Try importing again
+
+Python GUI won't start              → Missing packages: pip install requirements.txt
+                                    → Check Python 3.8+: python --version
+                                    → Check customtkinter install
+
+Roblox script OutputContinues        → API URL wrong
+to show errors                      → Check Roblox output for exact error
+                                    → Heartbeat failing = 5 attempts max
+
+===============================================================================
+5. FILE LOCATIONS
+===============================================================================
+
+REQUIRED FILES TO UPLOAD TO WEB SERVER:
+  /game-admin-system/php_api/
+    ├── config.php              [EDIT THIS: Database credentials]
+    ├── api.php                 [Don't edit - contains all endpoints]
+    └── database.sql            [Run once in phpMyAdmin, then optional]
+
+LOCAL FILES (Your Computer):
+  /python_admin_gui/
+    ├── admin_gui.py            [EDIT THIS: API_URL]
+    └── requirements.txt        [Run: pip install -r requirements.txt]
+
+ROBLOX (In Game):
+  ServerScriptService
+    └── Script (NEW)            [Paste RobloxServerScript.lua, EDIT API_URL]
+
+LOGS & GENERATED:
+  /php_api/logs/               [Auto-created - contains YYYY-MM-DD.log files]
+
+===============================================================================
+6. DATABASE SCHEMA OVERVIEW
+===============================================================================
+
+TABLE: admins
+  ├── id (PRIMARY KEY)
+  ├── username (UNIQUE)
+  ├── password_hash
+  ├── email
+  ├── is_active
+  ├── last_login
+  └── created_at
+
+TABLE: servers
+  ├── id (PRIMARY KEY)
+  ├── job_id (UNIQUE)
+  ├── server_name
+  ├── player_count
+  ├── status [active|inactive|offline]
+  ├── last_ping (TIMESTAMP - auto updated)
+  └── created_at
+
+TABLE: commands
+  ├── id (PRIMARY KEY)
+  ├── job_id (FOREIGN KEY → servers)
+  ├── command_name
+  ├── arguments
+  ├── status [pending|executed|failed]
+  ├── created_at
+  ├── executed_at
+  └── error_message
+
+TABLE: logs
+  ├── id (PRIMARY KEY)
+  ├── admin_username
+  ├── action
+  ├── target_job_id
+  ├── command_name
+  ├── arguments
+  ├── status
+  └── timestamp
+
+===============================================================================
+7. PORTS & SERVICES
+===============================================================================
+
+Service          Default Port    Protocol
+─────────────────────────────────────────────────────────────────────────────
+MySQL            3306            TCP       (Internal only on production)
+Apache/PHP       80              HTTP      (or 443 for HTTPS)
+phpMyAdmin       80 (via web)    HTTP      (part of Apache)
+Python GUI       Localhost       N/A       (local desktop app)
+Roblox Script    HTTPS/443       HTTPS     (outbound only)
+
+XAMPP PORTS:
+  HTTP:  80
+  HTTPS: 443
+  MySQL: 3306
+
+===============================================================================
+8. DEFAULT CREDENTIALS
+===============================================================================
+
+ADMIN ACCOUNT (Initial):
+  Username:  admin
+  Password:  admin123
+
+DATABASE CONNECTION (XAMPP):
+  User:      root
+  Password:  (empty/blank)
+  Database:  game_admin_system
+
+DATABASE CONNECTION (Shared Hosting):
+  User:      your_username_admin
+  Password:  (your set password)
+  Database:  your_username_game_admin_system
+
+PASSWORD HASH (bcrypt):
+  admin123 = $2y$10$N9qo8uLOickgx2ZMRZoMyu55v2yG3vfKWJKHIa01fIYsJEFmr1NcW
+
+===============================================================================
+9. AUTO-CLEANUP CONFIGURATION
+===============================================================================
+
+Servers marked OFFLINE after:     30 seconds without heartbeat
+Commands executed on server:      Every 3 seconds (polls API)
+Server heartbeat to API:          Every 10 seconds
+Python GUI refresh servers:       Every 5 seconds
+Default command log retention:    100 entries in console window
+
+TO ADJUST:
+  PHP (api.php):            HEARTBEAT_TIMEOUT = 30
+  Python (admin_gui.py):    AUTO_REFRESH_INTERVAL = 5, COMMAND_LOG_LIMIT = 100
+  Roblox (Lua script):      HEARTBEAT_INTERVAL = 10, COMMAND_POLL_INTERVAL = 3
+
+===============================================================================
+10. SUPPORT LINKS
+===============================================================================
+
+Documentation:  See SETUP_GUIDE.md (comprehensive guide)
+phpMyAdmin:     See PHPMYADMIN_SETUP.md (database setup guide)
+API Reference:  See api.php (comments in code)
+
+For issues:
+  1. Check SETUP_GUIDE.md "Troubleshooting" section
+  2. View logs in /php_api/logs/
+  3. Test API endpoints manually with curl
+  4. Check Roblox Output window for script errors
+  5. Verify all credentials in config.php
+
+===============================================================================
+                              END OF QUICK REFERENCE
+===============================================================================
